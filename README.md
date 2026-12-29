@@ -46,7 +46,7 @@ All runs use **AdamW** (weight decay $0.01$) with a maximum sequence length of $
 
 ## Results
 
-### 1. Main Classification Benchmark (Accuracy / F1)
+### 1. Main Classification Benchmark (Accuracy % / F1 %)
 
 | Dataset | Model | Mean Pooling | Attention Pooling | Geometric Pooling |
 | :--- | :--- | :---: | :---: | :---: |
@@ -59,13 +59,29 @@ All runs use **AdamW** (weight decay $0.01$) with a maximum sequence length of $
 | **TREC-50** (5.5k train, 47 cls) | Model A | 73.80 / 70.70 | **74.20 / 71.07** | 74.00 / 70.37 |
 | | Model B | **91.40** / 91.30 | 90.20 / 90.19 | **91.40 / 91.38** |
 
-* **Low-resource advantage:** When trained from scratch on limited data (Custom Tweet, 760 samples), Geometric Pooling outperforms both Mean Pooling ($+3.16\%$ Acc) and Attention Pooling ($+3.69\%$ Acc) by avoiding parameter overfitting.
-* **Trade-off:** On larger datasets with pretrained weights, baselines remain competitive or stronger, and Geometric Pooling generally scores lower on ARI clustering metrics.
 
-### 2. Ablation & Weight Correlation Analysis
+### 2. Component Ablation Study (Cosine Similarity vs. $L_2$ Norm)
 
-* **Cosine Similarity vs. $L_2$ Norm:** Isolating the two components on Disaster Tweet and TREC-50 shows that directional alignment (cosine similarity) drives most of the performance, occasionally outperforming the combined variant.
-* **Correlation with Attention Pooling:** Comparing pooling weight distributions reveals that Geometric Pooling adapts to the encoder's representation space—achieving a **0.9282 Pearson correlation** with Attention Pooling on pretrained ELECTRA-Small (TREC-50), while remaining nearly orthogonal (**0.0564**) on the randomly initialized Model A.
+Isolating the two geometric components on **Disaster Tweet** and **TREC-50** shows that directional alignment (cosine similarity) drives most of the performance, even outperforming the combined variant in a few settings:
+
+| Dataset | Model | Variation | Accuracy (%) | F1 (%) | ARI |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Disaster Tweet** | Model A | Similarity + Norm | 75.51 | 64.17 | 0.2354 |
+| | | Norm only | 75.97 | 69.24 | 0.2660 |
+| | | Similarity only | **76.10** | **69.36** | **0.2711** |
+| | Model B | Similarity + Norm | **83.10** | **79.79** | 0.4295 |
+| | | Norm only | 82.27 | 78.45 | **0.4415** |
+| | | Similarity only | 82.01 | 78.65 | 0.4263 |
+| **TREC-50** | Model A | Similarity + Norm | 74.80 | 71.73 | **0.2941** |
+| | | Norm only | **75.40** | **71.74** | 0.2809 |
+| | | Similarity only | 75.20 | 71.50 | 0.2850 |
+| | Model B | Similarity + Norm | 90.60 | 90.35 | 0.5788 |
+| | | Norm only | 90.80 | 90.64 | 0.6413 |
+| | | Similarity only | **91.40** | **91.00** | **0.6585** |
+
+### 3. Pooling Weight Correlation (Geometric vs. Attention Pooling)
+
+Comparing pooling weight distributions (Attention vs Geometric)
 
 | Dataset | Model | Spearman ($\rho$) | Pearson ($r$) |
 | :--- | :--- | :---: | :---: |
@@ -73,8 +89,6 @@ All runs use **AdamW** (weight decay $0.01$) with a maximum sequence length of $
 | | Model B | 0.3764 | **0.9282** |
 | **Disaster Tweet** | Model A | 0.4050 | 0.2203 |
 | | Model B | 0.4134 | 0.3835 |
-
----
 
 ## Author
 
